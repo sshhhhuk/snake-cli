@@ -2,21 +2,29 @@ process.stdout.write('Snake Game\n');
 
 process.stdin.setRawMode(true);
 
+let currentDirection = 'RIGHT';
+
+setInterval(printDirection, 500);
+
+function printDirection() {
+  process.stdout.write(`${currentDirection}\n`);
+}
+
 process.stdin.on('data', function handleInput(data) {
   const input = data.toString();
 
   switch(input) {
     case 'w': 
-      process.stdout.write('UP\n');
+      currentDirection = 'UP';
       break;
     case 'a': 
-      process.stdout.write('LEFT\n');
+      currentDirection = 'LEFT';
       break;
     case 's': 
-      process.stdout.write('DOWN\n');
+      currentDirection = 'DOWN';
       break;
     case 'd': 
-      process.stdout.write('RIGHT\n');
+      currentDirection = 'RIGHT';
       break;
     case 'q': 
       process.exit(0);
