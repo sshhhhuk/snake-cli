@@ -7,11 +7,11 @@ let currentDirection = 'RIGHT';
 process.stdout.write('Snake Game\n');
 
 setInterval(function gameLoop() {
-  setSnakeCoordinates();
+  moveSnake();
   printGameStatus();
 }, GAME_INTERVAL_MS);
 
-function setSnakeCoordinates() {
+function moveSnake() {
   switch(currentDirection) {
     case 'UP':
       snakeCoordinates.y--;
