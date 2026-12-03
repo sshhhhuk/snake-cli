@@ -1,24 +1,48 @@
-process.stdin.setRawMode(true); 
+process.stdin.setRawMode(true);
 
+const GAME_TITLE = String.raw`                               ____              _           ____
+                              / ___| _ __   __ _| | _____   / ___| __ _ _ __ ___   ___
+                              \___ \| '_ \ / _\ | |/ / _ \ | |  _ / _/ | '_ \ _ \ / _ \
+                               ___) | | | | (_| |   <  __/ | |_| | (_| | | | | | |  __/
+                              |____/|_| |_|\__,_|_|\_\___|  \____|\__,_|_| |_| |_|\___|`;
+const ROWS = 10;
+const COLUMNS = 20;
 const GAME_INTERVAL_MS = 500;
-const snakeCoordinates = {x: 0, y: 0};
+const SNAKE_HEAD_SYMBOL = 'O';
+const snakeCoordinates = { x: 10, y: 5 };
 let currentDirection = 'RIGHT';
 
-process.stdout.write('Snake Game\n');
-
+renderGame();
 setInterval(function gameLoop() {
+  console.clear();
   moveSnake();
-  printGameStatus();
+  renderGame();
 }, GAME_INTERVAL_MS);
 
+function renderGame() {
+  process.stdout.write(`${GAME_TITLE}\n`);
+
+  for (let i = 0; i < ROWS; i++) {
+    for (let j = 0; j < COLUMNS; j++) {
+      if (i === snakeCoordinates.y && j === snakeCoordinates.x) {
+        process.stdout.write(SNAKE_HEAD_SYMBOL);
+      } else {
+        process.stdout.write('.');
+      }
+    }
+    process.stdout.write('\n');
+  }
+}
+
 function moveSnake() {
-  switch(currentDirection) {
+
+  switch (currentDirection) {
     case 'UP':
       snakeCoordinates.y--;
       break;
     case 'LEFT':
       snakeCoordinates.x--;
-      break; 
+      break;
     case 'DOWN':
       snakeCoordinates.y++;
       break;
@@ -28,27 +52,23 @@ function moveSnake() {
   }
 }
 
-function printGameStatus() {
-  process.stdout.write(`X: ${snakeCoordinates.x} Y: ${snakeCoordinates.y} ${currentDirection}\n`);
-}
-
 process.stdin.on('data', function handleInput(data) {
   const input = data.toString();
 
-  switch(input) {
-    case 'w': 
+  switch (input) {
+    case 'w':
       currentDirection = 'UP';
       break;
-    case 'a': 
+    case 'a':
       currentDirection = 'LEFT';
       break;
-    case 's': 
+    case 's':
       currentDirection = 'DOWN';
       break;
-    case 'd': 
+    case 'd':
       currentDirection = 'RIGHT';
       break;
-    case 'q': 
+    case 'q':
       process.exit(0);
   }
 });
