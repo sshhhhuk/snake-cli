@@ -12,14 +12,28 @@ const SNAKE_HEAD_SYMBOL = 'O';
 const snakeCoordinates = { x: 10, y: 5 };
 let currentDirection = 'RIGHT';
 
+//Render initial state before the first tick.
 renderGame();
-setInterval(function gameLoop() {
-  console.clear();
+const intervalId = setInterval(function gameLoop() {
   moveSnake();
+  if (checkWallCollision()) {
+    endGame();
+    return;
+  }
   renderGame();
 }, GAME_INTERVAL_MS);
 
+function endGame() {
+  process.stdout.write('GAME OVER!');
+  clearInterval(intervalId);
+}
+
+function checkWallCollision() {
+  return snakeCoordinates.x < 0 || snakeCoordinates.y < 0 || snakeCoordinates.x >= COLUMNS || snakeCoordinates.y >= ROWS;
+}
+
 function renderGame() {
+  console.clear();
   process.stdout.write(`${GAME_TITLE}\n`);
 
   for (let i = 0; i < ROWS; i++) {
