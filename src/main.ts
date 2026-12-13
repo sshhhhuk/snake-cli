@@ -1,10 +1,12 @@
 process.stdin.setRawMode(true);
 
-const GAME_TITLE = String.raw`                               ____              _           ____
-                              / ___| _ __   __ _| | _____   / ___| __ _ _ __ ___   ___
-                              \___ \| '_ \ / _\ | |/ / _ \ | |  _ / _/ | '_ \ _ \ / _ \
-                               ___) | | | | (_| |   <  __/ | |_| | (_| | | | | | |  __/
-                              |____/|_| |_|\__,_|_|\_\___|  \____|\__,_|_| |_| |_|\___|`;
+const FULL_GAME_TITLE = String.raw` ____              _           ____
+/ ___| _ __   __ _| | _____   / ___| __ _ _ __ ___   ___
+\___ \| '_ \ / _\ | |/ / _ \ | |  _ / _/ | '_ \ _ \ / _ \
+ ___) | | | | (_| |   <  __/ | |_| | (_| | | | | | |  __/
+|____/|_| |_|\__,_|_|\_\___|  \____|\__,_|_| |_| |_|\___|`;
+const SHORT_GAME_TITLE = 'Snake Game';
+const TITLE_FIELD_GAP = 1;
 const ROWS = 10;
 const COLUMNS = 20;
 const GAME_INTERVAL_MS = 500;
@@ -12,7 +14,7 @@ const SNAKE_HEAD_SYMBOL = 'O';
 const snakeCoordinates = { x: 10, y: 5 };
 let currentDirection = 'RIGHT';
 
-//Render initial state before the first tick.
+// Render initial state before the first game tick.
 renderGame();
 const intervalId = setInterval(function gameLoop() {
   moveSnake();
@@ -34,9 +36,44 @@ function checkWallCollision() {
 
 function renderGame() {
   console.clear();
-  process.stdout.write(`${GAME_TITLE}\n`);
+  const title = chooseTitle();
+  const gameOffsetY = Math.floor((process.stdout.rows - (ROWS + title.split('\n').length + TITLE_FIELD_GAP)) / 2);
+  process.stdout.cursorTo(0, gameOffsetY);
+  renderTitle(title);
+  process.stdout.write('\n'.repeat(TITLE_FIELD_GAP));
+  renderField();
+}
 
+function renderTitle(title: string) {
+  const titleLines = title.split('\n');
+  const titleOffsetX = Math.floor((process.stdout.columns - getTitleWidth(title)) / 2);
+  titleLines.forEach(function renderTitleLine(line) {
+    process.stdout.cursorTo(titleOffsetX);
+    process.stdout.write(`${line}\n`);
+  });
+}
+
+function chooseTitle() {
+  const fullTitleWidth = getTitleWidth(FULL_GAME_TITLE);
+  if (process.stdout.columns >= fullTitleWidth) {
+    return FULL_GAME_TITLE;
+  } else {
+    return SHORT_GAME_TITLE;
+  }
+}
+
+function getTitleWidth(title: string) {
+  const titleLines = title.split('\n');
+  const lineLengths = titleLines.map(function getLineLength(line) {
+    return line.length;
+  });
+  return Math.max(...lineLengths);
+}
+
+function renderField() {
+  const fieldOffsetX = Math.floor((process.stdout.columns - COLUMNS) / 2);
   for (let i = 0; i < ROWS; i++) {
+    process.stdout.cursorTo(fieldOffsetX);
     for (let j = 0; j < COLUMNS; j++) {
       if (i === snakeCoordinates.y && j === snakeCoordinates.x) {
         process.stdout.write(SNAKE_HEAD_SYMBOL);
