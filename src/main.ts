@@ -11,8 +11,11 @@ const ROWS = 10;
 const COLUMNS = 20;
 const GAME_INTERVAL_MS = 500;
 const SNAKE_HEAD_SYMBOL = 'O';
-const snakeCoordinates = { x: 10, y: 5 };
+const SNAKE_BODY_SYMBOL = 'o';
+const snakeCoordinates = [{ x: 10, y: 5 }, { x: 9, y: 5 }, { x: 8, y: 5 }];
+const head = snakeCoordinates[0]!;
 let currentDirection = 'RIGHT';
+let nextDirection = 'RIGHT';
 
 // Render initial state before the first game tick.
 renderGame();
@@ -31,7 +34,7 @@ function endGame() {
 }
 
 function checkWallCollision() {
-  return snakeCoordinates.x < 0 || snakeCoordinates.y < 0 || snakeCoordinates.x >= COLUMNS || snakeCoordinates.y >= ROWS;
+  return head.x < 0 || head.y < 0 || head.x >= COLUMNS || head.y >= ROWS;
 }
 
 function renderGame() {
@@ -75,8 +78,10 @@ function renderField() {
   for (let i = 0; i < ROWS; i++) {
     process.stdout.cursorTo(fieldOffsetX);
     for (let j = 0; j < COLUMNS; j++) {
-      if (i === snakeCoordinates.y && j === snakeCoordinates.x) {
+      if (i === head.y && j === head.x) {
         process.stdout.write(SNAKE_HEAD_SYMBOL);
+      } else if (checkBodyCoordinates(i, j)) {
+        process.stdout.write(SNAKE_BODY_SYMBOL);
       } else {
         process.stdout.write('.');
       }
@@ -85,39 +90,53 @@ function renderField() {
   }
 }
 
-function moveSnake() {
+function checkBodyCoordinates(y: number, x: number) {
+  return snakeCoordinates.some((coordinates) => coordinates.y === y && coordinates.x === x);
+}
 
+function moveSnake() {
+  currentDirection = nextDirection;
+  for (let i = snakeCoordinates.length - 1; i >= 1; i--) {
+    Object.assign(snakeCoordinates[i]!, snakeCoordinates[i - 1]);
+  }
   switch (currentDirection) {
     case 'UP':
-      snakeCoordinates.y--;
+      head.y--;
       break;
     case 'LEFT':
-      snakeCoordinates.x--;
+      head.x--;
       break;
     case 'DOWN':
-      snakeCoordinates.y++;
+      head.y++;
       break;
     case 'RIGHT':
-      snakeCoordinates.x++;
+      head.x++;
       break;
   }
 }
 
 process.stdin.on('data', function handleInput(data) {
   const input = data.toString();
-
   switch (input) {
     case 'w':
-      currentDirection = 'UP';
+      if (currentDirection !== 'DOWN') {
+        nextDirection = 'UP';
+      }
       break;
     case 'a':
-      currentDirection = 'LEFT';
+      if (currentDirection !== 'RIGHT') {
+        nextDirection = 'LEFT';
+      }
       break;
     case 's':
-      currentDirection = 'DOWN';
+      if (currentDirection !== 'UP') {
+        nextDirection = 'DOWN';
+      }
       break;
     case 'd':
-      currentDirection = 'RIGHT';
+      if (currentDirection !== 'LEFT') {
+        nextDirection = 'RIGHT';
+      }
       break;
     case 'q':
       process.exit(0);
