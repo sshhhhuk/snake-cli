@@ -52,7 +52,7 @@ function checkWallCollision() {
 }
 
 function isFoodEaten() {
-  return head.x === foodCoordinates!.x && head.y === foodCoordinates!.y
+  return head.x === foodCoordinates.x && head.y === foodCoordinates.y
 }
 
 function renderGame() {
