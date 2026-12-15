@@ -29,12 +29,16 @@ const intervalId = setInterval(function gameLoop() {
     growSnake(previousTail);
     foodCoordinates = generateFoodCoordinates();
   }
-  if (checkWallCollision()) {
+  if (checkSelfCollision() || checkWallCollision()) {
     endGame();
     return;
   }
   renderGame();
 }, GAME_INTERVAL_MS);
+
+function checkSelfCollision() {
+  return snakeCoordinates.some((coordinates, index) => index !== 0 && coordinates.x === head.x && coordinates.y === head.y);
+}
 
 function endGame() {
   process.stdout.write('GAME OVER!');
