@@ -15,7 +15,6 @@ const SNAKE_BODY_SYMBOL = 'o';
 const FOOD_SYMBOL = '*';
 const snakeCoordinates = [{ x: 10, y: 5 }, { x: 9, y: 5 }, { x: 8, y: 5 }];
 const head = snakeCoordinates[0]!;
-const tail = snakeCoordinates[snakeCoordinates.length - 1];
 let currentDirection = 'RIGHT';
 let nextDirection = 'RIGHT';
 let foodCoordinates = generateFoodCoordinates();
@@ -23,7 +22,8 @@ let foodCoordinates = generateFoodCoordinates();
 // Render initial state before the first game tick.
 renderGame();
 const intervalId = setInterval(function gameLoop() {
-  const previousTail = { x: (tail!.x), y: tail!.y }
+  const tail = snakeCoordinates[snakeCoordinates.length - 1];
+  const previousTail = { x: tail!.x, y: tail!.y }
   moveSnake();
   if (isFoodEaten()) {
     growSnake(previousTail);
