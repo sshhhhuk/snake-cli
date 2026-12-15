@@ -12,15 +12,23 @@ const COLUMNS = 20;
 const GAME_INTERVAL_MS = 500;
 const SNAKE_HEAD_SYMBOL = 'O';
 const SNAKE_BODY_SYMBOL = 'o';
+const FOOD_SYMBOL = '*';
 const snakeCoordinates = [{ x: 10, y: 5 }, { x: 9, y: 5 }, { x: 8, y: 5 }];
 const head = snakeCoordinates[0]!;
+const tail = snakeCoordinates[snakeCoordinates.length - 1];
 let currentDirection = 'RIGHT';
 let nextDirection = 'RIGHT';
+let foodCoordinates = generateFoodCoordinates();
 
 // Render initial state before the first game tick.
 renderGame();
 const intervalId = setInterval(function gameLoop() {
+  const previousTail = { x: (tail!.x), y: tail!.y }
   moveSnake();
+  if (isFoodEaten()) {
+    growSnake(previousTail);
+    foodCoordinates = generateFoodCoordinates();
+  }
   if (checkWallCollision()) {
     endGame();
     return;
@@ -32,9 +40,15 @@ function endGame() {
   process.stdout.write('GAME OVER!');
   clearInterval(intervalId);
 }
-
+function growSnake(previousTail: { x: number, y: number }) {
+  snakeCoordinates.push(previousTail);
+}
 function checkWallCollision() {
   return head.x < 0 || head.y < 0 || head.x >= COLUMNS || head.y >= ROWS;
+}
+
+function isFoodEaten() {
+  return head.x === foodCoordinates!.x && head.y === foodCoordinates!.y
 }
 
 function renderGame() {
@@ -45,6 +59,16 @@ function renderGame() {
   renderTitle(title);
   process.stdout.write('\n'.repeat(TITLE_FIELD_GAP));
   renderField();
+}
+
+function generateFoodCoordinates() {
+  let foodX;
+  let foodY;
+  do {
+    foodX = Math.floor(Math.random() * COLUMNS);
+    foodY = Math.floor(Math.random() * ROWS);
+  } while (isCellOccupiedBySnake(foodX, foodY))
+  return { x: foodX, y: foodY };
 }
 
 function renderTitle(title: string) {
@@ -78,10 +102,12 @@ function renderField() {
   for (let i = 0; i < ROWS; i++) {
     process.stdout.cursorTo(fieldOffsetX);
     for (let j = 0; j < COLUMNS; j++) {
-      if (i === head.y && j === head.x) {
+      if (head.x === j && head.y === i) {
         process.stdout.write(SNAKE_HEAD_SYMBOL);
-      } else if (checkBodyCoordinates(i, j)) {
+      } else if (isCellOccupiedBySnake(j, i)) {
         process.stdout.write(SNAKE_BODY_SYMBOL);
+      } else if (foodCoordinates.x === j && foodCoordinates.y === i) {
+        process.stdout.write(FOOD_SYMBOL);
       } else {
         process.stdout.write('.');
       }
@@ -90,8 +116,8 @@ function renderField() {
   }
 }
 
-function checkBodyCoordinates(y: number, x: number) {
-  return snakeCoordinates.some((coordinates) => coordinates.y === y && coordinates.x === x);
+function isCellOccupiedBySnake(x: number, y: number) {
+  return snakeCoordinates.some((coordinates) => coordinates.x === x && coordinates.y === y);
 }
 
 function moveSnake() {
