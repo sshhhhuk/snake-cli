@@ -1,3 +1,5 @@
+import Snake from "./model/snake.js";
+
 process.stdin.setRawMode(true);
 
 const FULL_GAME_TITLE = String.raw` ____              _           ____
@@ -13,40 +15,31 @@ const GAME_INTERVAL_MS = 500;
 const SNAKE_HEAD_SYMBOL = 'O';
 const SNAKE_BODY_SYMBOL = 'o';
 const FOOD_SYMBOL = '*';
-const snakeCoordinates = [{ x: 10, y: 5 }, { x: 9, y: 5 }, { x: 8, y: 5 }];
-const head = snakeCoordinates[0]!;
-let currentDirection = 'RIGHT';
-let nextDirection = 'RIGHT';
+const snake = new Snake([{ x: 10, y: 5 }, { x: 9, y: 5 }, { x: 8, y: 5 }], 'RIGHT');
+const head = snake.getHeadCoordinates();
 let foodCoordinates = generateFoodCoordinates();
 
 // Render initial state before the first game tick.
 renderGame();
 const intervalId = setInterval(function gameLoop() {
-  const tail = snakeCoordinates[snakeCoordinates.length - 1];
-  const previousTail = { x: tail!.x, y: tail!.y }
-  moveSnake();
+  const previousTail = { ...snake.getTailCoordinates() }
+  snake.move()
   if (isFoodEaten()) {
-    growSnake(previousTail);
+    snake.grow(previousTail);
     foodCoordinates = generateFoodCoordinates();
   }
-  if (checkSelfCollision() || checkWallCollision()) {
+  if (snake.selfCollision() || checkWallCollision()) {
     endGame();
     return;
   }
   renderGame();
 }, GAME_INTERVAL_MS);
 
-function checkSelfCollision() {
-  return snakeCoordinates.some((coordinates, index) => index !== 0 && coordinates.x === head.x && coordinates.y === head.y);
-}
-
 function endGame() {
   process.stdout.write('GAME OVER!');
   clearInterval(intervalId);
 }
-function growSnake(previousTail: { x: number, y: number }) {
-  snakeCoordinates.push(previousTail);
-}
+
 function checkWallCollision() {
   return head.x < 0 || head.y < 0 || head.x >= COLUMNS || head.y >= ROWS;
 }
@@ -121,52 +114,24 @@ function renderField() {
 }
 
 function isCellOccupiedBySnake(x: number, y: number) {
-  return snakeCoordinates.some((coordinates) => coordinates.x === x && coordinates.y === y);
+  return snake.getCoordinates().some((coordinates) => coordinates.x === x && coordinates.y === y);
 }
 
-function moveSnake() {
-  currentDirection = nextDirection;
-  for (let i = snakeCoordinates.length - 1; i >= 1; i--) {
-    Object.assign(snakeCoordinates[i]!, snakeCoordinates[i - 1]);
-  }
-  switch (currentDirection) {
-    case 'UP':
-      head.y--;
-      break;
-    case 'LEFT':
-      head.x--;
-      break;
-    case 'DOWN':
-      head.y++;
-      break;
-    case 'RIGHT':
-      head.x++;
-      break;
-  }
-}
 
 process.stdin.on('data', function handleInput(data) {
   const input = data.toString();
   switch (input) {
     case 'w':
-      if (currentDirection !== 'DOWN') {
-        nextDirection = 'UP';
-      }
+      snake.safeTurn('UP');
       break;
     case 'a':
-      if (currentDirection !== 'RIGHT') {
-        nextDirection = 'LEFT';
-      }
+      snake.safeTurn('LEFT');
       break;
     case 's':
-      if (currentDirection !== 'UP') {
-        nextDirection = 'DOWN';
-      }
+      snake.safeTurn('DOWN');
       break;
     case 'd':
-      if (currentDirection !== 'LEFT') {
-        nextDirection = 'RIGHT';
-      }
+      snake.safeTurn('RIGHT');
       break;
     case 'q':
       process.exit(0);
