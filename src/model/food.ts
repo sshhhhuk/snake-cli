@@ -1,3 +1,3 @@
-import type { Coordinates } from "./coordinates.ts";
+import type { Coordinates } from "./coordinates.js";
 
 export type Food = Coordinates;

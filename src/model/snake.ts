@@ -1,4 +1,4 @@
-import type { Coordinates } from "./coordinates.ts"
+import type { Coordinates } from "./coordinates.js";
 export type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
 
 export default class Snake {
