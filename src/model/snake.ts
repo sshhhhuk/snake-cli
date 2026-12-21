@@ -1,7 +1,4 @@
-export type Coordinates = {
-  x: number;
-  y: number;
-}
+import type { Coordinates } from "./coordinates.ts"
 export type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
 
 export default class Snake {
