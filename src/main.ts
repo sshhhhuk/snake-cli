@@ -1,4 +1,5 @@
 import Snake from "./model/snake.js";
+import type { Coordinates } from "./model/coordinates.js"
 
 process.stdin.setRawMode(true);
 
@@ -17,7 +18,7 @@ const SNAKE_BODY_SYMBOL = 'o';
 const FOOD_SYMBOL = '*';
 const snake = new Snake([{ x: 10, y: 5 }, { x: 9, y: 5 }, { x: 8, y: 5 }], 'RIGHT');
 const head = snake.getHeadCoordinates();
-let foodCoordinates = generateFoodCoordinates();
+let food: Coordinates = generateFoodCoordinates();
 
 // Render initial state before the first game tick.
 renderGame();
@@ -26,7 +27,7 @@ const intervalId = setInterval(function gameLoop() {
   snake.move()
   if (isFoodEaten()) {
     snake.grow(previousTail);
-    foodCoordinates = generateFoodCoordinates();
+    food = generateFoodCoordinates();
   }
   if (snake.selfCollision() || checkWallCollision()) {
     endGame();
@@ -45,7 +46,7 @@ function checkWallCollision() {
 }
 
 function isFoodEaten() {
-  return head.x === foodCoordinates.x && head.y === foodCoordinates.y
+  return head.x === food.x && head.y === food.y
 }
 
 function renderGame() {
@@ -58,7 +59,7 @@ function renderGame() {
   renderField();
 }
 
-function generateFoodCoordinates() {
+function generateFoodCoordinates(): Coordinates {
   let foodX;
   let foodY;
   do {
@@ -103,7 +104,7 @@ function renderField() {
         process.stdout.write(SNAKE_HEAD_SYMBOL);
       } else if (isCellOccupiedBySnake(j, i)) {
         process.stdout.write(SNAKE_BODY_SYMBOL);
-      } else if (foodCoordinates.x === j && foodCoordinates.y === i) {
+      } else if (food.x === j && food.y === i) {
         process.stdout.write(FOOD_SYMBOL);
       } else {
         process.stdout.write('.');
