@@ -17,7 +17,7 @@ export default class Snake {
     this.nextDirection = currentDirection;
   }
 
-  move() {
+  public move() {
     this.currentDirection = this.nextDirection;
     for (let i = this.coordinates.length - 1; i >= 1; i--) {
       Object.assign(this.coordinates[i]!, this.coordinates[i - 1]);
@@ -38,16 +38,16 @@ export default class Snake {
     }
   }
 
-  grow(nextBodyElement: Coordinates) {
+  public grow(nextBodyElement: Coordinates) {
     this.coordinates.push({ ...nextBodyElement });
   }
 
-  selfCollision() {
+  public selfCollision() {
     return this.coordinates.some((coordinates, index) =>
       index !== 0 && coordinates.x === this.headCoordinates.x && coordinates.y === this.headCoordinates.y);
   }
 
-  safeTurn(nextDirection: Direction) {
+  public safeTurn(nextDirection: Direction) {
     switch (nextDirection) {
       case 'UP':
         if (this.currentDirection !== 'DOWN') {
@@ -72,15 +72,15 @@ export default class Snake {
     }
   }
 
-  getCoordinates(): ReadonlyArray<Readonly<Coordinates>> {
+  public getCoordinates(): ReadonlyArray<Readonly<Coordinates>> {
     return this.coordinates;
   }
 
-  getHeadCoordinates(): Readonly<Coordinates> {
+  public getHeadCoordinates(): Readonly<Coordinates> {
     return this.headCoordinates;
   }
 
-  getTailCoordinates(): Readonly<Coordinates> {
+  public getTailCoordinates(): Readonly<Coordinates> {
     return this.coordinates[this.coordinates.length - 1]!;
   }
 }

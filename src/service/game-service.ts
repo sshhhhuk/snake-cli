@@ -18,7 +18,7 @@ export default class GameService {
     this.food = this.generateFoodCoordinates();
   }
 
-  updateGameState() {
+  public updateGameState() {
     if (!this.gameOver) {
       const previousTail = { ...this.snake.getTailCoordinates() }
       this.snake.move()
@@ -54,23 +54,23 @@ export default class GameService {
     return this.head.x < 0 || this.head.y < 0 || this.head.x >= this.columns || this.head.y >= this.rows;
   }
 
-  setSnakeDirection(nextDirection: Direction) {
+  public setSnakeDirection(nextDirection: Direction) {
     this.snake.safeTurn(nextDirection);
   }
 
-  getSnakeCoordinates() {
+  public getSnakeCoordinates() {
     return this.snake.getCoordinates();
   }
 
-  getFoodCoordinates(): Readonly<Coordinates> {
+  public getFoodCoordinates(): Readonly<Coordinates> {
     return this.food;
   }
 
-  getFieldSize() {
+  public getFieldSize() {
     return { width: this.columns, height: this.rows }
   }
 
-  isGameOver() {
+  public isGameOver() {
     return this.gameOver;
   }
 }
