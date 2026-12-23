@@ -46,12 +46,12 @@ export default class GameService {
     return { x: foodX, y: foodY };
   }
 
-  private isCellOccupiedBySnake(x: number, y: number) {
-    return this.snake.getCoordinates().some((coordinates) => coordinates.x === x && coordinates.y === y);
-  }
-
   private checkWallCollision() {
     return this.head.x < 0 || this.head.y < 0 || this.head.x >= this.columns || this.head.y >= this.rows;
+  }
+
+  public isCellOccupiedBySnake(x: number, y: number) {
+    return this.snake.getCoordinates().some((coordinates) => coordinates.x === x && coordinates.y === y);
   }
 
   public setSnakeDirection(nextDirection: Direction) {
