@@ -35,7 +35,7 @@ export default class InputHandler {
     process.stdin.on('data', this.handleInput);
   }
 
-  public stopListening() {
+  private stopListening() {
     process.stdin.pause();
     process.stdin.setRawMode(false);
     process.stdin.off('data', this.handleInput);
