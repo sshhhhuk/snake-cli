@@ -2,13 +2,15 @@ import type { Coordinates } from "../model/coordinates.js";
 import type Snake from "../model/snake.js";
 import type { Direction } from "../model/snake.js";
 
+export type GameState = 'PLAYING' | 'PAUSED' | 'MENU' | 'GAME_OVER';
+
 export default class GameService {
   private readonly rows: number;
   private readonly columns: number;
   private readonly snake: Snake;
   private readonly head: Readonly<Coordinates>;
   private food: Coordinates;
-  private gameOver = false;
+  private gameState: GameState = 'PLAYING';
 
   constructor(rows: number, columns: number, snake: Snake) {
     this.rows = rows;
@@ -19,7 +21,7 @@ export default class GameService {
   }
 
   public updateGameState() {
-    if (!this.gameOver) {
+    if (this.gameState === 'PLAYING') {
       const previousTail = { ...this.snake.getTailCoordinates() }
       this.snake.move()
       if (this.isFoodEaten()) {
@@ -27,7 +29,7 @@ export default class GameService {
         this.food = this.generateFoodCoordinates();
       }
       if (this.snake.selfCollision() || this.checkWallCollision()) {
-        this.gameOver = true;
+        this.gameState = 'GAME_OVER';
       }
     }
   }
@@ -70,7 +72,7 @@ export default class GameService {
     return { width: this.columns, height: this.rows }
   }
 
-  public isGameOver() {
-    return this.gameOver;
+  public getGameState() {
+    return this.gameState;
   }
 }

@@ -17,7 +17,7 @@ inputHandler.startListening();
 renderer.renderGame();
 const intervalId = setInterval(function gameLoop() {
   gameService.updateGameState();
-  if (gameService.isGameOver()) {
+  if (gameService.getGameState() === 'GAME_OVER') {
     endGame();
     return;
   }
